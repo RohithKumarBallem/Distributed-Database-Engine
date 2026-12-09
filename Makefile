@@ -16,8 +16,10 @@ all: $(BUILD)/ddb $(BUILD)/ddb_tests $(BUILD)/ddb_bench
 $(BUILD):
 	mkdir -p $@
 
+# -fno-sanitize=function: that check reads a type signature placed before each callee,
+# which JIT-compiled functions do not have.
 asan:
-	$(MAKE) BUILD=build/asan OPT="-O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined" build/asan/ddb_tests
+	$(MAKE) BUILD=build/asan OPT="-O1 -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=undefined" build/asan/ddb_tests
 	./build/asan/ddb_tests
 
 # only the JIT translation unit sees LLVM headers
