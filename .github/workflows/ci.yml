@@ -1,0 +1,13 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-18 llvm-18-dev libzstd-dev zlib1g-dev
+      - run: make -j"$(nproc)" CXX=clang++-18 LLVM_CONFIG=llvm-config-18
+      - run: make test CXX=clang++-18 LLVM_CONFIG=llvm-config-18
+      - run: make asan CXX=clang++-18 LLVM_CONFIG=llvm-config-18

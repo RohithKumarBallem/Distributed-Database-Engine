@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Service
+metadata: { name: ddb }
+spec:
+  selector: { app: ddb }
+  ports: [{ port: 7000, targetPort: 7000 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: ddb }
+spec:
+  serviceName: ddb
+  replicas: 1   # shards and their replicas live inside the one server process
+  selector: { matchLabels: { app: ddb } }
+  template:
+    metadata: { labels: { app: ddb } }
+    spec:
+      securityContext: { runAsUser: 10001, fsGroup: 10001, runAsNonRoot: true }
+      containers:
+        - name: ddb
+          image: ddb:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 7000 }]
+          volumeMounts: [{ name: data, mountPath: /data }]
+          readinessProbe: { tcpSocket: { port: 7000 } }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 1Gi } } }
