@@ -40,6 +40,17 @@ SELECT COUNT(*), SUM(v) FROM kv
 
 `Dockerfile` and `deploy/k8s.yaml` run the server in a container with a persistent volume.
 
+## Real dataset: AASLD guidelines
+
+`data-sets/aasld.sql` loads the metadata of 12,788 AASLD practice-guideline chunks into two tables,
+`guidelines(gid, n_chunks)` and `chunks(cid, gid, section, level, chars, words)`.
+`scripts/aasld_to_sql.py` regenerates it from the chunk metadata JSON.
+
+```bash
+./build/ddb --data ./data < data-sets/aasld.sql        # replicated, fsynced writes
+echo "SELECT level, COUNT(*), SUM(words) FROM chunks GROUP BY level" | ./build/ddb --data ./data
+```
+
 ## How a query runs
 
 1. Parse into a `Select`.
